@@ -1,0 +1,389 @@
+/* Balcão: branco e azul-petróleo, tudo em lista, com cara de sistema de loja.
+   Falta só o que a bancada não mostra: tela de entrada e aviso de versão nova. */
+@font-face{font-family:"Red Hat Display";font-weight:500;font-display:swap;src:url(../fontes/red-hat-display-500.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:700;font-display:swap;src:url(../fontes/red-hat-display-700.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:800;font-display:swap;src:url(../fontes/red-hat-display-800.woff2) format("woff2")}
+
+/* Azul-petróleo cheio é o próximo passo e o topo da tela. */
+:root{
+  color-scheme:light;
+  --petroleo:#10677f; --clara:#e3f1f5;
+  --fundo:#f3f6f7; --folha:#fff; --tecla:#e3f1f5; --texto:#17262b; --apoio:#52646b; --risco:#d5dee1; --borda:#7d8f96; --campo:#fff;
+  --acao:#10677f; --na-acao:#fff; --espera:#e4eaec; --marca:#10677f; --vermelho:#b3261e; --perigo:#b3261e; --foco:#17262b;
+  --aviso:#ffe7ae; --no-aviso:#3b2c05; --na-nota:rgba(255,255,255,.65); --bom:#17683a; --selo:#17683a;
+  --raio:10px; --letra:"Red Hat Display",system-ui,sans-serif; --sai:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%}
+body{height:100%;margin:0;display:flex;flex-direction:column;background:var(--fundo);color:var(--texto);font:500 17px/1.4 var(--letra);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0;overflow-wrap:anywhere}
+p{margin:0}
+b{font-weight:700}
+.fraco{font-size:15px;color:var(--apoio)}
+.icone{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.metais{position:absolute}
+.arte{display:block;flex:none;overflow:visible}
+.caixinha{flex:none;width:32px;height:42px;display:grid;place-items:center}
+.no-cartao,.na-linha{display:none}
+
+#app{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;isolation:isolate}
+/* As telas de quem lança ficam estreitas também no monitor do caixa. */
+#app>:is(.barra,.busca,.corpo,.pe){width:100%;padding-inline:max(12px,calc(50% - 300px))}
+.barra{display:flex;align-items:center;gap:8px;padding-block:8px;min-height:62px}
+.barra h2{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.barra span{color:var(--apoio)}
+.busca{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.busca .fraco{font-variant-numeric:tabular-nums}
+.busca button{flex:none;background:none;padding-inline:10px;margin-right:-10px;font-size:16px}
+.busca.falhou{background:var(--aviso);color:var(--no-aviso)}
+.busca.falhou .fraco{color:inherit}
+.corpo{flex:1;overflow-y:auto;padding-block:12px 18px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--risco) transparent}
+.corpo>*{flex-shrink:0}
+.corpo>div:empty,[role=alert]:empty{display:none}
+.pe{padding-block:12px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.pe.principal{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pe.principal button{min-height:62px;padding-inline:18px;font-size:19px}
+
+button{font:700 17px/1.2 var(--letra);min-width:44px;min-height:46px;border:0;border-radius:var(--raio);background:var(--tecla);color:inherit;padding:8px 16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:has(>.icone),.enviado b{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.enviado b{justify-content:flex-start}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.acao{background:var(--acao);color:var(--na-acao)}
+.acao:disabled{background:var(--espera);color:var(--apoio);opacity:1}
+.grande{width:100%;min-height:62px;font-size:20px}
+.grande small{display:block;margin-top:2px;font:600 15px/1.3 var(--letra);letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.espera{background:var(--espera);color:var(--texto);font-size:18px}
+.texto{background:none;padding:8px}
+.barra .texto:first-child{margin-left:-8px}
+.apagar{background:none;color:var(--vermelho);padding-inline:8px}
+.apagar.mesmo{background:var(--perigo);color:#fff;padding-inline:16px}
+.secao{font-size:18px;padding-top:4px}
+
+.nota{background:var(--folha);border-radius:var(--raio);padding:12px 14px;display:grid;gap:10px;overflow-wrap:anywhere}
+.nota.alerta{background:var(--aviso);color:var(--no-aviso)}
+.alerta button:not(.acao,.mesmo,.linha){background:var(--na-nota)}
+.enviado{display:grid;gap:3px;padding:12px 14px;border-radius:var(--raio);background:var(--folha);box-shadow:inset 0 0 0 2px var(--bom);overflow-wrap:anywhere}
+.enviado b{font-size:19px;color:var(--bom)}
+.enviado.indo{box-shadow:inset 0 0 0 2px var(--risco)}
+.enviado.indo b{color:inherit}
+.avisos .enviado{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.girando{animation:girar .9s linear infinite}
+@keyframes girar{to{transform:rotate(1turn)}}
+.chegou{animation:chegar .22s var(--sai)}
+@keyframes chegar{from{opacity:0;transform:scale(.5)}}
+.botoes{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.tudo{padding-top:10px}
+/* O aviso de comanda presa some em 300 ms, o ABRINDO_MS de cadeado.js. */
+:is(.nota,.linha) .presa,.nota.presa{display:flex;align-items:flex-start;gap:8px}
+.cadeado{width:1.25em;height:1.25em;margin-top:.1em}
+.cadeado path:last-child{transform-box:view-box;transform-origin:15.5px 11px}
+.abrindo{animation:sumir .12s .18s linear both}
+@keyframes sumir{to{opacity:0}}
+.abrindo .cadeado path:last-child{transform:translateY(-2.5px) rotate(22deg);animation:abrir .18s var(--sai) backwards}
+@keyframes abrir{from{transform:none}}
+
+label{font-weight:700;display:grid;gap:8px}
+input,textarea{font:500 19px/1.4 var(--letra);width:100%;min-height:54px;border:1.5px solid var(--borda);border-radius:var(--raio);padding:10px 14px;background:var(--campo);color:inherit}
+textarea{min-height:92px;resize:vertical}
+::placeholder{color:var(--apoio);opacity:1}
+.nome input{font-size:22px;font-weight:700}
+
+/* Lista do instrutor. */
+.linha{position:relative;display:block;width:100%;min-height:76px;text-align:left;padding:13px 16px;background:var(--folha);font-weight:500}
+.nota .linha{min-height:60px;background:var(--na-nota);box-shadow:none}
+.linha>b{display:block;overflow-wrap:anywhere}
+.linha .consumo{display:block;margin-top:5px;font-size:17px;color:var(--apoio)}
+.nota .linha .consumo{color:inherit}
+.par{display:inline-block;margin-right:14px;white-space:nowrap}
+.par strong{font-size:18px;font-weight:700;color:var(--marca)}
+.nota .par strong{color:inherit}
+.separa{font-size:0}
+.linha .fraco{display:block;margin-top:4px}
+
+/* Comanda. */
+.topo{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.topo .fraco{flex:none}
+.montando:empty{display:none}
+.montando h3{font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.escolhida{display:flex;align-items:center;gap:6px;min-height:50px}
+.escolhida:not(.saiu){animation:entrar .25s var(--sai)}
+@keyframes entrar{from{opacity:0;transform:translateY(-8px)}}
+.escolhida .mudar{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:50px;padding:0;background:none;text-align:left}
+.escolhida b{white-space:nowrap}
+.escolhida .qtd{margin-left:auto;text-align:right;font-size:16px;font-weight:500}
+.escolhida strong{font-weight:800;color:var(--marca)}
+.escolhida :is(.tirar,.devolver){flex:none;padding-inline:8px;background:none;font-size:16px}
+.escolhida .tirar{color:var(--vermelho)}
+.tirar .icone{display:none}
+.saiu .qtd{flex:1;margin:0;text-align:left}
+.corpo-itens{display:grid;gap:12px}
+.corpo-itens:empty{display:none}
+.teclas{display:grid;gap:8px}
+.teclas>button{position:relative;font-variant-numeric:tabular-nums}
+.teclas>.falta>small{font-size:14px!important}
+.contador{display:grid;align-items:center}
+.contador button{padding:0;font-size:30px}
+.contador input{border:0;padding:0;background:none;text-align:center}
+.contador input::placeholder{font:700 20px/1 var(--letra);letter-spacing:0;text-transform:none}
+.contador input:focus-visible{outline-width:2px;outline-offset:-2px}
+.antes{color:var(--apoio);font-size:16px;line-height:1.25;text-align:center}
+.antes:empty{display:none}
+.mais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mais button{min-height:48px;padding:0 4px;white-space:nowrap}
+.decide{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.decide button{min-height:56px;padding-inline:8px}
+.decide :is(.acao,.espera){font-size:18px}
+
+/* O que já foi lançado. */
+.lancamentos,.lancamentos ul{list-style:none;margin:0;padding:0}
+.lancado{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;padding:8px 0;min-height:60px}
+.registro{flex:1 1 150px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+.registro b{font-size:20px}
+.registro strong{grid-area:1/2/3/3;font-size:28px;font-weight:800;line-height:1;color:var(--marca)}
+.partes{flex:1 0 100%;padding:8px 0 4px 12px;border-left:4px solid var(--risco)}
+.vazio{margin:auto;text-align:center;color:var(--apoio);padding:30px 14px;font-size:18px}
+.microfone{justify-self:center;width:168px;height:168px;margin:12px 0;border-radius:50%;font-size:23px}
+.microfone.ouvindo{animation:pulso 1.2s infinite alternate}
+@keyframes pulso{to{box-shadow:0 0 0 16px var(--risco)}}
+.centro{text-align:center}
+
+/* Caixa. */
+.alto .barra{padding:12px 28px;gap:6px;flex-wrap:wrap}
+.alto .barra h2{flex:none;margin-right:18px}
+.alto .busca{padding:0 28px 8px}
+.barra [aria-pressed=false],.alto .barra .texto{background:none}
+.mesa{flex:1;min-height:0;display:flex;gap:24px;padding:0 28px 26px;position:relative}
+.mesa .corpo{padding:0}
+.mesa:has(.abre):not(:has(>.ampliada))::after{content:"Escolha uma comanda";flex:1;display:grid;place-items:center;border:2px dashed var(--borda);border-radius:var(--raio);font:700 26px/1.2 var(--letra);color:var(--apoio)}
+.avisos,.comandas{display:grid;gap:8px}
+.avisos:empty{display:none}
+.comandas{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-items:start}
+.comandas>.comanda{position:relative;isolation:isolate;display:grid;gap:5px;padding:13px 16px;border-radius:var(--raio);background:var(--folha)}
+.comanda h3{font-size:21px}
+.comandas .botoes{justify-content:flex-start}
+.comanda>.nota:not(.alerta){background:var(--tecla)}
+.abrir{font:inherit;letter-spacing:inherit;text-transform:inherit;display:block;width:100%;text-align:left;padding:0;min-height:0;background:none;color:inherit;overflow-wrap:anywhere}
+.abrir::after{content:"";position:absolute;inset:0;border-radius:var(--raio)}
+.abrir:focus-visible{outline:none}
+.abrir:focus-visible::after{outline:3px solid var(--foco);outline-offset:2px}
+/* Quem cobra é a comanda grande. */
+.cobrar{display:none}
+.selo{font-weight:700;color:var(--selo)}
+.pendente{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.comandas .totais{display:flex;flex-wrap:wrap;gap:0 14px;font-size:17px;color:var(--apoio)}
+.total{white-space:nowrap}
+.total b{color:var(--marca)}
+.ampliada{position:static;flex:1;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:inherit;background:none}
+.ampliada[open]{display:flex;flex-direction:column}
+.cabeca{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px}
+.cabeca h2{flex:1 1 60%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cabeca .fraco{order:1;flex:1 0 100%;font-size:17px}
+.miolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding-block:12px;scrollbar-width:thin;scrollbar-color:var(--borda) transparent}
+.miolo>*{flex-shrink:0}
+.miolo section{display:grid;gap:10px;align-content:start}
+.miolo :is(section:empty,.incluir>div:empty){display:none}
+.miolo h3{font-size:17px}
+.ampliada .teclas{grid-auto-flow:row dense}
+.ampliada .quantidade{grid-column:1/-1;display:grid;gap:8px;padding:10px;border-radius:var(--raio);animation:surgir .18s var(--sai)}
+@keyframes surgir{from{opacity:0}}
+.ampliada .quantidade::before,.ampliada .figura-grande{display:none}
+.ampliada .contador{grid-template:none/64px minmax(0,1fr) 64px;gap:8px}
+.ampliada .contador :is(button,input){grid-area:auto;min-height:56px}
+.ampliada .contador input{font-size:44px;text-align:center}
+.ampliada .totais{display:grid}
+.ampliada .total{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--risco);font-size:28px;font-weight:700}
+.ampliada .total b{margin-left:auto;font-size:42px;line-height:1}
+.resto{justify-content:space-between}
+.resto .texto{margin-left:-8px}
+.ampliada .pe{background:none;border:0;padding:10px 0 0}
+.passo{display:grid;gap:12px}
+.passo .botoes{flex-wrap:nowrap}
+.passo .botoes button{min-height:68px;padding-inline:20px;font-size:20px}
+.passo .botoes :is(.acao,.mesmo){flex:1}
+.pergunta{font-size:22px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+[inert]{opacity:.4}
+.ampliada [inert]{opacity:1}
+.ampliada [inert] .apagar{opacity:.5}
+
+/* ---------- O que é só do Balcão ---------- */
+#app{background:var(--fundo)}
+:is(h1,h2){font-weight:800;letter-spacing:-.015em}
+.barra h2{font-size:22px}
+.barra>h2:first-child{font-size:30px}
+#app>.barra{background:var(--folha);border-bottom:1px solid var(--risco)}
+/* Nas listas, o topo é azul. */
+:is(#app>.barra:has(>h2:first-child),#app>.busca:not(.falhou),.alto){--apoio:#fff;--foco:#fff;background:var(--petroleo);color:#fff;border:0}
+.alto .busca.falhou{--foco:#17262b}
+.barra [aria-pressed=true]{background:#fff;color:var(--petroleo)}
+.barra .lancar{background:rgba(0,0,0,.22)}
+:is(.texto,.linha .icone){color:inherit}
+.decide .texto,.resto .texto,.cabeca .texto{color:var(--petroleo)}
+.pe{background:var(--folha);border-top:1px solid var(--risco)}
+.pe.principal button:not(.acao),.mais button,.contador button,.teclas>button{color:var(--petroleo)}
+.linha{border-radius:0;border:1px solid var(--risco);padding-right:40px}
+.linha+.linha{margin-top:-13px}
+.linha:not(.linha+.linha){border-radius:12px 12px 0 0}
+.linha:not(:has(+.linha)){border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+.nota .linha+.linha{margin-top:-11px}
+.corpo>.linha::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border:solid var(--apoio);border-width:2.5px 2.5px 0 0;transform:translateY(-50%) rotate(45deg)}
+.linha>b{font-size:20px;line-height:1.2}
+.linha:focus-visible{z-index:1}
+button.linha.recente{background:#e6f3ea}
+
+/* Uma linha por item; a quantidade abre logo embaixo da linha tocada. */
+.corpo>.teclas{gap:0;border:1px solid var(--risco);border-radius:12px;background:var(--folha);overflow:clip}
+.corpo>.teclas>button{display:flex;align-items:center;min-height:50px;padding:0 14px 0 50px;border-radius:0;background:var(--folha);color:var(--texto);text-align:left}
+.corpo>.teclas>*+*{border-top:1px solid var(--risco)}
+.corpo>.teclas>button>span{flex:1;font-size:19px}
+.teclas>button>small{font-size:20px;font-weight:800;color:var(--marca)}
+.teclas>.tem>small{color:var(--apoio)}
+.corpo>.teclas>button:not(:has(>small),.ativo)::after{content:"";width:16px;height:16px;background:linear-gradient(var(--petroleo),var(--petroleo)) 50%/100% 2px no-repeat,linear-gradient(var(--petroleo),var(--petroleo)) 50%/2px 100% no-repeat}
+.corpo .na-tecla{position:absolute;left:48px;top:50%;translate:-50% -50%;zoom:.52}
+.corpo .na-tecla:has(circle){left:36px;zoom:.7}
+.corpo>.teclas>.pronto:not(.ativo){background:#f1f8fa}
+.teclas>.solto:not(.ativo){outline:2px dashed var(--petroleo);outline-offset:-3px}
+.corpo>.teclas>button:focus-visible{outline:3px solid var(--foco);outline-offset:-3px}
+.corpo>.teclas>button.ativo{background:var(--clara)}
+.corpo>.teclas>.ativo+.quantidade{border-top:0}
+.corpo>.teclas>.quantidade{display:grid;gap:8px;padding:2px 14px 14px;background:var(--clara);animation:surgir .18s var(--sai)}
+.figura-grande{display:none!important}
+.contador{grid-template-columns:60px minmax(0,1fr) 60px;gap:8px}
+.contador button{min-height:58px;background:var(--folha)}
+.contador input{min-height:58px;font-size:40px;font-weight:700;line-height:1;background:var(--folha);box-shadow:inset 0 0 0 2px var(--petroleo);scroll-margin-bottom:130px}
+.mais button{background:var(--folha)}
+.decide .espera{background:#cfdfe4}
+
+.montando{border:1px solid var(--risco);border-radius:12px;background:var(--folha);padding:10px 14px 2px}
+.topo{padding-bottom:8px}
+.escolhida{border-top:1px solid var(--risco)}
+.escolhida b{font-size:18px}
+.escolhida strong{font-size:22px}
+.corpo .lancamentos{border:1px solid var(--risco);border-radius:12px;background:var(--folha);padding:0 14px}
+.lancado+.lancado{border-top:1px solid var(--risco)}
+
+/* Caixa: a tabela de clientes à esquerda e a comanda num painel à direita. */
+.alto .barra h2{font-size:30px}
+.mesa{gap:20px;padding-block:20px 26px}
+.mesa:has(.abre)>.corpo{flex:1;padding:3px;margin:-3px}
+.mesa:has(.abre) .comandas{grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--risco);border-radius:12px;background:var(--folha)}
+.comandas>.comanda:not(.abre){border:1px solid var(--risco)}
+.comandas>.abre{grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) 118px;align-items:center;gap:6px 14px;min-height:76px;padding:10px 16px 10px 20px;border-radius:0}
+.comandas>.abre+.abre{border-top:1px solid var(--risco)}
+.comandas>.abre:first-child{border-radius:11px 11px 0 0}
+.comandas>.abre:last-child{border-radius:0 0 11px 11px}
+.comandas>.abre>h3{grid-area:1/1}
+.comandas>.abre>.totais{grid-area:1/2}
+.comandas>.abre>h3+.fraco{grid-area:1/3;text-align:right}
+.comandas>.abre>:is(.nota,.fraco~.fraco){grid-column:1/-1}
+.comandas .selo{display:block}
+.comandas h3{font-size:20px}
+.abrir::after{border-radius:0}
+.abrir:focus-visible::after{outline-offset:-3px}
+.comandas>.recente:not(.aberta){background:#e6f3ea}
+.comandas>.aberta{background:var(--clara);box-shadow:inset 5px 0 0 var(--petroleo)}
+.comandas>.aberta>.nota:not(.alerta){background:var(--folha)}
+.ampliada{flex:0 0 540px;padding:18px 24px 22px;border:1px solid var(--risco);border-radius:12px;background:var(--folha)}
+.cabeca h2{font-size:36px;line-height:1.1}
+.ampliada .lancamentos{padding:0;border:0}
+.ampliada .lancado{min-height:66px;padding:6px 0}
+.ampliada .lancamentos>.lancado:first-child{border-top:1px solid var(--risco)}
+.ampliada .lancamentos>.lancado>.caixinha{width:34px}
+.ampliada .lancamentos>.lancado>.caixinha .arte{zoom:1.3}
+.ampliada .lancamentos>.lancado>.caixinha .arte:has(circle){zoom:1.1}
+.ampliada .registro b{font-size:22px}
+.ampliada .registro strong{font-size:38px}
+.ampliada .partes .registro :is(b,strong){font-size:22px}
+/* De seis itens em diante, duas colunas sem figura, para as teclas não sumirem. */
+.ampliada .lancamentos:has(>:nth-child(6)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.ampliada .lancamentos:has(>:nth-child(6))>.lancado{min-height:60px;gap:4px;border-top:1px solid var(--risco)}
+.ampliada .lancamentos:has(>:nth-child(6))>.lancado>.caixinha{display:none}
+.ampliada .lancamentos:has(>:nth-child(6))>.lancado>.registro{flex-basis:110px}
+.ampliada .lancamentos:has(>:nth-child(6)) .registro b{font-size:18px}
+.ampliada .lancamentos:has(>:nth-child(6)) .registro strong{font-size:26px}
+.ampliada .lancamentos>.lancado:has(>.partes){grid-column:1/-1}
+.ampliada .montando{border:0;padding:0}
+.ampliada .teclas{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ampliada .teclas>button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px}
+.ampliada .teclas>button>small{font-size:16px;line-height:1.1}
+.ampliada .na-tecla{display:none}
+.ampliada .teclas>button.ativo{background:var(--petroleo);color:#fff}
+.ampliada .teclas>.ativo>small{color:#fff}
+.ampliada .quantidade{background:var(--clara)}
+.ampliada .resto .apagar,.tudo .apagar:not(.mesmo){padding-inline:14px;box-shadow:inset 0 0 0 1.5px var(--vermelho)}
+.ampliada .passo>.acao:not(:has(small)){min-height:70px;font-size:26px}
+
+@media(min-width:1100px){
+  .alto{display:flex;align-items:center;gap:6px;padding:14px 28px}
+  .alto .barra{display:contents}
+  .alto .busca{order:1;margin-left:auto;padding:0}
+  .alto .busca.falhou{padding-inline:12px;border-radius:var(--raio)}
+  .alto .busca button{margin:0}
+  .alto .barra>button:not([aria-pressed]){order:2}
+}
+@media(min-width:1024px){
+  html.sempre-uma .cabeca .texto{display:none}
+  .lancados>h3{display:none}
+}
+@media(max-width:1023px){
+  .mesa:has(.abre)>.corpo{flex:1;max-height:none}
+  .mesa:has(.abre)::after{display:none!important}
+  .ampliada{position:fixed;inset:0;z-index:1;width:100%;height:100%;border-radius:0;padding:16px 20px}
+  .cabeca h2{font-size:32px}
+}
+@media(max-width:820px){
+  .alto .barra{padding-inline:12px}
+  .alto .barra h2{flex-basis:calc(100% - 60px);margin-right:0}
+  .alto .busca{padding-inline:12px}
+  .mesa{padding:0 12px 12px}
+  .ampliada{padding:12px 14px}
+}
+/* Teclado do celular aberto: a barra e o botão cedem lugar ao que está sendo digitado. */
+@media(max-height:440px){
+  .barra{min-height:48px;padding-block:2px}
+  .barra h2{font-size:20px;-webkit-line-clamp:1}
+  .pe{padding-block:6px}
+  .grande{min-height:48px}
+  .grande small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:1024px) and (max-width:1199px){
+  .mesa{padding-inline:18px}
+  .ampliada{flex-basis:520px;padding-inline:18px}
+  .comandas>.abre{grid-template-columns:minmax(0,1fr) 100px}
+  .comandas>.abre>h3+.fraco{grid-area:1/2}
+  .comandas>.abre>.totais{grid-area:2/1/3/3}
+}
+@media(max-width:600px){
+  .comandas>.abre{grid-template-columns:minmax(0,1fr) 100px}
+  .comandas>.abre>h3+.fraco{grid-area:1/2}
+  .comandas>.abre>.totais{grid-area:2/1/3/3}
+}
+@media(max-width:820px){.mesa{padding-top:12px}}
+@media(max-height:700px){
+  .corpo>.teclas>button{min-height:46px}
+  .contador button,.contador input{min-height:52px}
+  .mais button{min-height:44px}
+  .decide button{min-height:50px}
+}
+@media(max-width:380px){.decide :is(.acao,.espera){font-size:17px}}
+@media(max-height:440px){
+  .contador button,.contador input{min-height:46px}
+  .contador input{font-size:34px;scroll-margin-bottom:112px}
+  .decide button{min-height:46px}
+  .corpo>.teclas>.quantidade{gap:5px;padding-bottom:6px}
+}
+
+@media(hover:hover){
+  .texto:hover,.apagar:not(.mesmo):hover{text-decoration:underline;text-underline-offset:3px}
+}
+button:active:not(:disabled){filter:brightness(.88)}
+:is(.acao,.grande,.principal button,.teclas>button,.quantidade button){transition:transform .1s var(--sai)}
+:is(.acao,.grande,.principal button,.teclas>button,.quantidade button):active:not(:disabled){transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  .microfone.ouvindo{animation:none;box-shadow:0 0 0 10px var(--risco)}
+  :is(.escolhida,.quantidade,.girando,.chegou,.abrindo,.abrindo .cadeado path:last-child){animation:none!important}
+  button{transition:none!important}
+  button:active:not(:disabled){transform:none!important}
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Designs da comanda</title>
+<link rel="icon" href="./icones/icone-192.png">
+<link rel="stylesheet" href="./bancada/bancada.css">
+<script type="module" src="./bancada/index.js"></script>
+</head>
+<body>
+<header>
+<h1>Designs da comanda</h1>
+<p>Dados de exemplo: pode mexer à vontade.</p>
+<div id="designs" role="group" aria-label="Design"></div>
+<div role="group" aria-label="Bancada">
+<div id="ver" role="group" aria-label="Aparelho">
+<button type="button" data-ver="instrutor">Celular</button>
+<button type="button" data-ver="recepcao">Caixa</button>
+</div>
+<button type="button" id="tamanho" aria-pressed="false">Celular pequeno</button>
+<button type="button" id="sinal" aria-pressed="false">Celular sem sinal</button>
+<button type="button" id="sempre" aria-pressed="true">Caixa sempre aberto</button>
+<button type="button" id="recomecar">Recomeçar</button>
+</div>
+</header>
+<main>
+<section class="celular" aria-label="Celular do instrutor">
+<h2>Celular do instrutor Carlos</h2>
+<div class="moldura"><iframe id="instrutor" title="Celular do instrutor"></iframe></div>
+<button type="button" id="voltar">Voltar do aparelho</button>
+</section>
+<section class="caixa" aria-label="Caixa">
+<h2>Computador do caixa</h2>
+<div class="moldura"><iframe id="recepcao" title="Caixa"></iframe></div>
+</section>
+</main>
+</body>
+</html>
